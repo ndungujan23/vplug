@@ -1,9 +1,10 @@
 package io.github.ndungujan23.vplug.actions
 
-import com.intellij.execution.process.ProcessEvent
-import com.intellij.execution.process.ProcessListener
-import com.intellij.execution.runners.ExecutionEnvironmentBuilder
-import com.intellij.execution.runners.ProgramRunner
+import com.intellij.execution.ExecutionListener
+import com.intellij.execution.ExecutionManager
+import com.intellij.execution.ProgramRunnerUtil
+import com.intellij.execution.process.ProcessHandler
+import com.intellij.execution.runners.ExecutionEnvironment
 import com.intellij.execution.executors.DefaultRunExecutor
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -155,24 +156,29 @@ class VpScaffoldDialog(
         )
         if (!VpTrust.ensureTrusted(project)) return
         val runnerSettings = VpTaskExecutionManager.getInstance(project).getOrCreateConfiguration(runSettings)
-        val executor = DefaultRunExecutor.getRunExecutorInstance()
-        val env = ExecutionEnvironmentBuilder.createOrNull(executor, runnerSettings)?.build()
-        if (env != null) {
-            env.callback = ProgramRunner.Callback { descriptor ->
-                descriptor.processHandler?.addProcessListener(object : ProcessListener {
-                    override fun processTerminated(event: ProcessEvent) {
-                        val wsRoot = VpExecutable.resolveWorkspaceRoot(project)
-                        if (wsRoot != null) {
-                            LocalFileSystem.getInstance().refreshIoFiles(listOf(File(wsRoot, relDir)), true, true, null)
-                        }
-                        VpWorkspaceService.getInstance(project).refreshWorkspace()
-                    }
-                })
+
+        // Refresh the workspace once this scaffold run ends. Public ExecutionListener, one-shot connection.
+        val connection = project.messageBus.connect(VpWorkspaceService.getInstance(project))
+        connection.subscribe(ExecutionManager.EXECUTION_TOPIC, object : ExecutionListener {
+            override fun processTerminated(
+                executorId: String,
+                env: ExecutionEnvironment,
+                handler: ProcessHandler,
+                exitCode: Int,
+            ) {
+                if (env.runnerAndConfigurationSettings !== runnerSettings) return
+                connection.disconnect()
+                VpExecutable.resolveWorkspaceRoot(project)?.let { wsRoot ->
+                    LocalFileSystem.getInstance().refreshIoFiles(listOf(File(wsRoot, relDir)), true, true, null)
+                }
+                VpWorkspaceService.getInstance(project).refreshWorkspace()
             }
-            env.runner.execute(env)
-        } else {
-            VpTaskExecutionManager.getInstance(project).executeSettings(runSettings)
-        }
+
+            override fun processNotStarted(executorId: String, env: ExecutionEnvironment) {
+                if (env.runnerAndConfigurationSettings === runnerSettings) connection.disconnect()
+            }
+        })
+        ProgramRunnerUtil.executeConfiguration(runnerSettings, DefaultRunExecutor.getRunExecutorInstance())
         super.doOKAction()
     }
 }
