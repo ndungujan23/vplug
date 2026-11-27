@@ -125,6 +125,11 @@ fun latestChangelogSection(): String {
 }
 
 tasks {
+    // Gradle 9 rejects the implicit wiring between these two tasks in the IntelliJ Platform plugin.
+    verifyPluginSignature {
+        dependsOn(signPlugin)
+    }
+
     test {
         useJUnit()
         include("**/*Test.class")
