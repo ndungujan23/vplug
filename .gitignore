@@ -11,3 +11,8 @@ out/
 local.properties
 .kotlin/
 *.log
+
+# Plugin signing material: never commit
+*.pem
+*.crt
+*.key

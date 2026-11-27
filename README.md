@@ -1,4 +1,4 @@
-# vplug – Vite+ Monorepo Tools for JetBrains IDEs
+# vplug - Vite+ Monorepo Tools for JetBrains IDEs
 
 Monorepo tooling for [Vite+](https://viteplus.dev) (`vp`) in WebStorm and other JetBrains IDEs, inspired by Nx Console.
 

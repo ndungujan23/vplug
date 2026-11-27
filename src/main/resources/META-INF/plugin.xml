@@ -1,6 +1,6 @@
 <idea-plugin>
   <id>io.github.ndungujan23.vplug</id>
-  <name>vplug – Vite+ Monorepo Tools</name>
+  <name>vplug - Vite+ Monorepo Tools</name>
   <vendor url="https://github.com/ndungujan23/vplug">ndungujan23</vendor>
 
   <description><![CDATA[
@@ -21,7 +21,7 @@
   <depends>JavaScript</depends>
 
   <extensions defaultExtensionNs="com.intellij">
-    <dependencySupport kind="javascript" coordinate="npm:vite-plus" displayName="vplug – Vite+ Monorepo Tools"/>
+    <dependencySupport kind="javascript" coordinate="npm:vite-plus" displayName="vplug - Vite+ Monorepo Tools"/>
 
     <notificationGroup id="Vite+" displayType="BALLOON"/>
 
