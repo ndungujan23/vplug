@@ -6,7 +6,7 @@ import org.jetbrains.annotations.PropertyKey
 
 @NonNls private const val BUNDLE = "messages.VplugBundle"
 
-object VplugBundle : DynamicBundle(BUNDLE) {
+object VplugBundle : DynamicBundle(VplugBundle::class.java, BUNDLE) {
     @JvmStatic
     fun message(@PropertyKey(resourceBundle = BUNDLE) key: String, vararg params: Any): String =
         getMessage(key, *params)

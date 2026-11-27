@@ -29,7 +29,7 @@ object VpJsonParser {
 
     fun parseTaskGraph(rawOutput: String): VpTaskGraph {
         val payload = extractJsonObject(rawOutput)
-        return json.decodeFromString<VpTaskGraph>(payload)
+        return json.decodeFromString<VpTaskGraph>(payload).withPackageNames()
     }
 
     fun parseRunPlan(rawOutput: String): VpRunPlan {

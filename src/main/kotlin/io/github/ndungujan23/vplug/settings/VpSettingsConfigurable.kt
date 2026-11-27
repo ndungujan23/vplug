@@ -32,11 +32,11 @@ class VpSettingsConfigurable(private val project: Project) : SearchableConfigura
     }
 
     private val treeModeCombo = ComboBox(VpTreeViewMode.entries.toTypedArray()).apply {
-        renderer = SimpleListCellRenderer.create("") { it?.label.orEmpty() }
+        renderer = SimpleListCellRenderer.create { label, value, _ -> label.text = value?.label.orEmpty() }
     }
 
     private val cacheModeCombo = ComboBox(VpCacheMode.entries.toTypedArray()).apply {
-        renderer = SimpleListCellRenderer.create("") { it?.label.orEmpty() }
+        renderer = SimpleListCellRenderer.create { label, value, _ -> label.text = value?.label.orEmpty() }
     }
 
     private val showToolchainCheck = JBCheckBox("Show active Vite+ Toolchain & quick actions panel in Tool Window")

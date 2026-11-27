@@ -1,12 +1,12 @@
 package io.github.ndungujan23.vplug.search
 
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.icons.AllIcons
 import com.intellij.ide.actions.searcheverywhere.PossibleSlowContributor
 import com.intellij.ide.actions.searcheverywhere.SearchEverywhereContributor
 import com.intellij.ide.actions.searcheverywhere.SearchEverywhereContributorFactory
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.application.EDT
-import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.psi.codeStyle.NameUtil
@@ -90,7 +90,7 @@ class VpSearchEverywhereContributor(event: AnActionEvent) :
                             .map { File(dir, it) }
                             .firstOrNull { it.isFile } ?: return@withContext
                         val vf = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(file) ?: return@withContext
-                        FileEditorManager.getInstance(proj).openFile(vf, true)
+                        OpenFileDescriptor(proj, vf).navigate(true)
                     }
                     is VpSearchItem.TaskItem -> {
                         VpTaskExecutionManager.getInstance(proj).executeTask(

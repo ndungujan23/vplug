@@ -1,11 +1,11 @@
 package io.github.ndungujan23.vplug.graph
 
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.diff.util.FileEditorBase
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.FileEditorPolicy
 import com.intellij.openapi.fileEditor.FileEditorProvider
-import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
@@ -136,7 +136,7 @@ class VpGraphFileEditor(
                             .map { File(dir, it) }
                             .firstOrNull { it.isFile } ?: return@withContext
                         val vf = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(target) ?: return@withContext
-                        FileEditorManager.getInstance(project).openFile(vf, true)
+                        OpenFileDescriptor(project, vf).navigate(true)
                     }
                     "runTask" -> {
                         val spec = obj["specifier"]?.jsonPrimitive?.content ?: return@withContext

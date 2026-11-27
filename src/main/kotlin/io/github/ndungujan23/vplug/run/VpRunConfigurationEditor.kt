@@ -20,7 +20,7 @@ class VpRunConfigurationEditor(private val project: Project) :
     SettingsEditor<VpCommandConfiguration>() {
 
     private val subcommandCombo = ComboBox(VpSubcommand.entries.toTypedArray()).apply {
-        renderer = SimpleListCellRenderer.create("") { it?.displayName.orEmpty() }
+        renderer = SimpleListCellRenderer.create { label, value, _ -> label.text = value?.displayName.orEmpty() }
     }
 
     private val taskSpecifierField = JBTextField().apply {
@@ -36,7 +36,7 @@ class VpRunConfigurationEditor(private val project: Project) :
     }
 
     private val cacheModeCombo = ComboBox(VpCacheMode.entries.toTypedArray()).apply {
-        renderer = SimpleListCellRenderer.create("") { it?.label.orEmpty() }
+        renderer = SimpleListCellRenderer.create { label, value, _ -> label.text = value?.label.orEmpty() }
     }
 
     private val workingDirField = TextFieldWithBrowseButton().apply {

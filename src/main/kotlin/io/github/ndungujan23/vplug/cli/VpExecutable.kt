@@ -2,7 +2,6 @@ package io.github.ndungujan23.vplug.cli
 
 import com.intellij.execution.ExecutionException
 import com.intellij.execution.configurations.GeneralCommandLine
-import com.intellij.execution.configurations.PathEnvironmentVariableUtil
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.SystemInfo
 import io.github.ndungujan23.vplug.VplugBundle
@@ -120,9 +119,16 @@ object VpExecutable {
             }
         }
 
-        val fromPath = PathEnvironmentVariableUtil.findInPath(binaryName)
-            ?: PathEnvironmentVariableUtil.findInPath(cmdName)
-        return fromPath?.absolutePath
+        return findOnPath(binaryName) ?: findOnPath(cmdName)
+    }
+
+    private fun findOnPath(fileName: String): String? {
+        val path = System.getenv("PATH") ?: return null
+        return path.split(File.pathSeparator)
+            .filter { it.isNotBlank() }
+            .map { File(it, fileName) }
+            .firstOrNull { it.isFile && it.canExecute() }
+            ?.absolutePath
     }
 
     fun getVpExecutableOrThrow(project: Project, workspaceRoot: String?): String {

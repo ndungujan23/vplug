@@ -1,5 +1,6 @@
 package io.github.ndungujan23.vplug.toolwindow.tree
 
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.execution.executors.DefaultRunExecutor
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.Disposable
@@ -11,7 +12,6 @@ import com.intellij.openapi.actionSystem.CommonShortcuts
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.actionSystem.Separator
 import com.intellij.openapi.application.EDT
-import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
@@ -155,7 +155,7 @@ class VpTreeStructure(
                     .firstOrNull { it.isFile }
                     ?: return
                 val vf = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(targetFile) ?: return
-                FileEditorManager.getInstance(project).openFile(vf, true)
+                OpenFileDescriptor(project, vf).navigate(true)
             }
         }
 

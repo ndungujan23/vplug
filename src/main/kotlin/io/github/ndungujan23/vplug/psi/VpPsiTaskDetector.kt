@@ -9,19 +9,23 @@ import com.intellij.lang.javascript.psi.JSFile
 import com.intellij.lang.javascript.psi.JSObjectLiteralExpression
 import com.intellij.lang.javascript.psi.JSProperty
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
+import com.intellij.psi.PsiManager
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.elementType
 import io.github.ndungujan23.vplug.cli.VpExecutable
+import io.github.ndungujan23.vplug.models.VpTask
 import io.github.ndungujan23.vplug.services.VpWorkspaceService
 import java.io.File
 
 data class DetectedVpTask(
     val packagePath: String,
+    val packageName: String?,
     val taskName: String,
     val sourceKind: String,
 ) {
     val specifier: String
-        get() = if (packagePath == "." || packagePath.isBlank()) taskName else "$packagePath#$taskName"
+        get() = VpTask.taskSpecifier(packagePath, packageName, taskName)
 }
 
 object VpPsiTaskDetector {
@@ -86,7 +90,8 @@ object VpPsiTaskDetector {
         if (taskName.isBlank()) return null
 
         val pkgPath = resolveWorkspacePackagePath(file) ?: return null
-        return DetectedVpTask(packagePath = pkgPath, taskName = taskName, sourceKind = "package.json")
+        val pkgName = graphPackageName(file, pkgPath) ?: jsonNameProperty(rootObj)
+        return DetectedVpTask(packagePath = pkgPath, packageName = pkgName, taskName = taskName, sourceKind = "package.json")
     }
 
     private fun detectViteConfigTaskOnLeaf(leaf: PsiElement, file: JSFile): DetectedVpTask? {
@@ -106,10 +111,25 @@ object VpPsiTaskDetector {
         if (taskName.isBlank()) return null
 
         val pkgPath = resolveWorkspacePackagePath(file) ?: return null
-        return DetectedVpTask(packagePath = pkgPath, taskName = taskName, sourceKind = file.name)
+        val pkgName = graphPackageName(file, pkgPath) ?: siblingPackageJsonName(file)
+        return DetectedVpTask(packagePath = pkgPath, packageName = pkgName, taskName = taskName, sourceKind = file.name)
     }
 
-    private fun resolveWorkspacePackagePath(psiFile: com.intellij.psi.PsiFile): String? {
+    private fun graphPackageName(file: PsiFile, packagePath: String): String? =
+        VpWorkspaceService.getInstance(file.project).latestTaskGraph?.packages?.get(packagePath)?.name
+
+    private fun jsonNameProperty(rootObj: JsonObject): String? =
+        (rootObj.findProperty("name")?.value as? JsonStringLiteral)?.value?.takeIf { it.isNotBlank() }
+
+    /** Fallback before the graph has loaded: the `name` of the package.json next to vite.config.*. */
+    private fun siblingPackageJsonName(file: PsiFile): String? {
+        val pkgJson = file.virtualFile?.parent?.findChild("package.json") ?: return null
+        val jsonFile = PsiManager.getInstance(file.project).findFile(pkgJson) as? JsonFile ?: return null
+        val rootObj = jsonFile.topLevelValue as? JsonObject ?: return null
+        return jsonNameProperty(rootObj)
+    }
+
+    private fun resolveWorkspacePackagePath(psiFile: PsiFile): String? {
         val project = psiFile.project
         val vFile = psiFile.virtualFile ?: return null
         val wsService = VpWorkspaceService.getInstance(project)

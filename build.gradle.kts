@@ -1,6 +1,7 @@
 import java.time.Duration
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -70,6 +71,9 @@ kotlin {
     jvmToolchain(21)
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_21)
+        // Don't generate bridges for platform interface default methods: the verifier would flag every
+        // deprecated/experimental default (ToolWindowFactory, TrustedProjectsListener...) as "used".
+        jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
     }
 }
 

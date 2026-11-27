@@ -74,7 +74,8 @@ class VplugCoreAndStagesTest {
         val webBuild = graph.tasks["apps/web#build"]
         assertNotNull(webBuild)
         assertEquals("vp build", webBuild!!.commandDisplay)
-        assertEquals("apps/web#build", webBuild.specifier)
+        // vp run addresses tasks by package *name*; the path-keyed JSON id is rejected by the CLI.
+        assertEquals("@acme/web#build", webBuild.specifier)
         assertEquals(listOf("packages/ui#build", "packages/utils#build"), webBuild.dependsOn)
 
         val rootReady = graph.tasks["ready"]
@@ -258,7 +259,7 @@ class VplugCoreAndStagesTest {
         )
         val html = VpGraphHtmlRenderer.renderHtml(graph, focusPackage = "apps/web", isDark = true, bridgeJsInjection = "console.log(payload);")
         assertTrue(html.contains("@acme/web"))
-        assertTrue(html.contains("apps/web#dev"))
+        assertTrue(html.contains("@acme/web#dev"))
         assertFalse(html.contains("echo </script>"))
     }
 
@@ -294,5 +295,15 @@ class VplugCoreAndStagesTest {
             listOf("run", "apps/web#test", "--grep", "renders the header", "--reporter=dot"),
             parsed.toCliParameters(),
         )
+    }
+
+    @Test
+    fun `specifiers use package names, matching real vp 1_7 output`() {
+        // Captured from `vp run --json` (vp v1.7.0) on an example workspace.
+        val raw = """{"version":1,"workspaceRoot":"/ws","packages":{".":{"name":"vplug-example"},"apps/website":{"name":"website"},"packages/api":{"name":"@somohq/api"}},"tasks":{"apps/website#build":{"package":"apps/website","name":"build","command":"tsc && vp build"},"packages/api#dev":{"package":"packages/api","name":"dev","command":"vp dev"},"dev":{"package":".","name":"dev","command":"vp run website#dev"}}}"""
+        val graph = VpJsonParser.parseTaskGraph(raw)
+        assertEquals("website#build", graph.tasks["apps/website#build"]!!.specifier)
+        assertEquals("@somohq/api#dev", graph.tasks["packages/api#dev"]!!.specifier)
+        assertEquals("dev", graph.tasks["dev"]!!.specifier)
     }
 }

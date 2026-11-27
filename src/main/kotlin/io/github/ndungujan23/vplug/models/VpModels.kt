@@ -2,6 +2,7 @@ package io.github.ndungujan23.vplug.models
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -20,6 +21,11 @@ data class VpTaskGraph(
     val packages: Map<String, VpPackage> = emptyMap(),
     val tasks: Map<String, VpTask> = emptyMap(),
 ) {
+    /** Copies each package's name onto its tasks so [VpTask.specifier] is runnable. */
+    fun withPackageNames(): VpTaskGraph = copy(
+        tasks = tasks.mapValues { (_, task) -> task.copy(packageName = packages[task.packagePath]?.name) },
+    )
+
     fun packageDisplayName(packagePath: String): String {
         val name = packages[packagePath]?.name
         return when {
@@ -66,6 +72,8 @@ data class VpTask(
     val cwd: String? = null,
     val command: JsonElement? = null,
     val dependsOn: List<String> = emptyList(),
+    /** Filled in from `packages[packagePath].name` after parsing; not part of the JSON. */
+    @Transient val packageName: String? = null,
 ) {
     val commandDisplay: String
         get() = when (val cmd = command) {
@@ -75,8 +83,21 @@ data class VpTask(
             else -> cmd.toString()
         }
 
+    /**
+     * The specifier `vp run` accepts: `packageName#taskName`, or just `taskName` for the workspace root.
+     * Note the JSON task IDs are keyed by *path* (`apps/web#build`), which `vp run` rejects.
+     */
     val specifier: String
-        get() = if (packagePath == ".") name else "$packagePath#$name"
+        get() = taskSpecifier(packagePath, packageName, name)
+
+    companion object {
+        fun taskSpecifier(packagePath: String, packageName: String?, taskName: String): String = when {
+            packagePath == "." || packagePath.isBlank() -> taskName
+            !packageName.isNullOrBlank() -> "$packageName#$taskName"
+            // Unnamed package: vp cannot address it by path; best effort so the error names the folder.
+            else -> "$packagePath#$taskName"
+        }
+    }
 }
 
 @Serializable

@@ -2,6 +2,11 @@
 
 The topmost section is published as the Marketplace "What's New" notes.
 
+## 0.3.1
+
+- **Fix**: running a package task failed with `Package 'apps/website' not found in the workspace`. Tasks are now run as `packageName#task` (e.g. `website#build`, `@scope/api#build`), which is what `vp run` expects, from the tool window, gutter icons, graph, Search Everywhere, Run Anything and dry-run.
+- Replaced APIs scheduled for removal in upcoming IDE versions, and cleared most deprecated/experimental API warnings.
+
 ## 0.3.0
 
 - First public release on the JetBrains Marketplace.

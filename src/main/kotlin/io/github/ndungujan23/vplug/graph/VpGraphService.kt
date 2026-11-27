@@ -1,5 +1,6 @@
 package io.github.ndungujan23.vplug.graph
 
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.components.Service
@@ -18,8 +19,8 @@ class VpGraphService(private val project: Project) {
             graphVirtualFile = it
         }
         file.focusPackage = focusPackage
-        val editors = FileEditorManager.getInstance(project).openFile(file, true)
-        editors.filterIsInstance<VpGraphFileEditor>().forEach {
+        OpenFileDescriptor(project, file).navigate(true)
+        FileEditorManager.getInstance(project).getAllEditors(file).filterIsInstance<VpGraphFileEditor>().forEach {
             it.updateFocus(focusPackage)
         }
     }
