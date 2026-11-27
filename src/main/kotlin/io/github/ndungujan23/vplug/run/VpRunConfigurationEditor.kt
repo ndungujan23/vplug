@@ -7,20 +7,20 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import com.intellij.ui.RawCommandLineEditor
-import com.intellij.ui.SimpleListCellRenderer
 import com.intellij.ui.components.JBCheckBox
 import com.intellij.ui.components.JBTextField
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.util.ui.ComponentWithEmptyText
 import io.github.ndungujan23.vplug.settings.VpCacheMode
+import io.github.ndungujan23.vplug.ui.textRenderer
 import javax.swing.JComponent
 
 class VpRunConfigurationEditor(private val project: Project) :
     SettingsEditor<VpCommandConfiguration>() {
 
     private val subcommandCombo = ComboBox(VpSubcommand.entries.toTypedArray()).apply {
-        renderer = SimpleListCellRenderer.create { label, value, _ -> label.text = value?.displayName.orEmpty() }
+        renderer = textRenderer { it.displayName }
     }
 
     private val taskSpecifierField = JBTextField().apply {
@@ -36,7 +36,7 @@ class VpRunConfigurationEditor(private val project: Project) :
     }
 
     private val cacheModeCombo = ComboBox(VpCacheMode.entries.toTypedArray()).apply {
-        renderer = SimpleListCellRenderer.create { label, value, _ -> label.text = value?.label.orEmpty() }
+        renderer = textRenderer { it.label }
     }
 
     private val workingDirField = TextFieldWithBrowseButton().apply {

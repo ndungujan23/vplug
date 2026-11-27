@@ -5,10 +5,10 @@ import com.intellij.openapi.options.SearchableConfigurable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.TextFieldWithBrowseButton
-import com.intellij.ui.SimpleListCellRenderer
 import com.intellij.ui.components.JBCheckBox
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.panel
+import io.github.ndungujan23.vplug.ui.textRenderer
 import javax.swing.JComponent
 
 class VpSettingsConfigurable(private val project: Project) : SearchableConfigurable {
@@ -32,11 +32,11 @@ class VpSettingsConfigurable(private val project: Project) : SearchableConfigura
     }
 
     private val treeModeCombo = ComboBox(VpTreeViewMode.entries.toTypedArray()).apply {
-        renderer = SimpleListCellRenderer.create { label, value, _ -> label.text = value?.label.orEmpty() }
+        renderer = textRenderer { it.label }
     }
 
     private val cacheModeCombo = ComboBox(VpCacheMode.entries.toTypedArray()).apply {
-        renderer = SimpleListCellRenderer.create { label, value, _ -> label.text = value?.label.orEmpty() }
+        renderer = textRenderer { it.label }
     }
 
     private val showToolchainCheck = JBCheckBox("Show active Vite+ Toolchain & quick actions panel in Tool Window")
