@@ -1,0 +1,130 @@
+<idea-plugin>
+  <id>io.github.ndungujan23.vplug</id>
+  <name>vplug – Vite+ Monorepo Tools</name>
+  <vendor url="https://github.com/ndungujan23/vplug">ndungujan23</vendor>
+
+  <description><![CDATA[
+    <p>Monorepo tooling for <a href="https://viteplus.dev">Vite+</a> (<code>vp</code>) in WebStorm and other JetBrains IDEs, inspired by Nx Console.</p>
+    <p><i>Community plugin; not affiliated with or endorsed by VoidZero.</i> Requires the <code>vp</code> CLI to be installed.</p>
+    <ul>
+      <li><b>Vite+ Tool Window</b>: Browse workspace packages, <code>package.json</code> scripts, <code>vite.config.ts</code> <code>run.tasks</code>, recursive <code>-r</code> tasks, and active bundled toolchain versions.</li>
+      <li><b>Vite+ Run Configurations &amp; Gutter Icons</b>: Run and configure <code>vp run &lt;pkg#task&gt;</code>, <code>vp check</code>, <code>vp test</code>, <code>vp dev</code>, <code>vp build</code>, and <code>vp pack</code> directly from editors.</li>
+      <li><b>Run Anything &amp; Search Everywhere</b>: Instant <code>vp</code> task completion in Run Anything and a dedicated Vite+ tab in Search Everywhere.</li>
+      <li><b>Interactive Dependency &amp; Task Graph</b>: Visualize package dependencies and task <code>dependsOn</code> DAGs, open configs, and trigger runs.</li>
+      <li><b>Dry-Run &amp; Cache Plan Inspector</b>: Preview <code>vp run --dry-run --json -v</code> execution order and step-by-step cache hit/miss diffs.</li>
+      <li><b>Scaffolding</b>: Create monorepos, apps, libraries, and generators via <code>vp create</code>.</li>
+    </ul>
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.json</depends>
+  <depends>JavaScript</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <dependencySupport kind="javascript" coordinate="npm:vite-plus" displayName="vplug – Vite+ Monorepo Tools"/>
+
+    <notificationGroup id="Vite+" displayType="BALLOON"/>
+
+    <!-- Workspace Discovery & Startup -->
+    <postStartupActivity implementation="io.github.ndungujan23.vplug.listeners.VpProjectStartupActivity"/>
+
+    <!-- Settings -->
+    <projectConfigurable
+      parentId="tools"
+      id="io.github.ndungujan23.vplug.settings"
+      displayName="Vite+"
+      instance="io.github.ndungujan23.vplug.settings.VpSettingsConfigurable"/>
+
+    <!-- Tool Window -->
+    <toolWindow
+      id="Vite+"
+      anchor="right"
+      secondary="false"
+      doNotActivateOnStart="true"
+      icon="io.github.ndungujan23.vplug.VpIcons.Action"
+      factoryClass="io.github.ndungujan23.vplug.toolwindow.VpToolWindowFactory"/>
+
+    <!-- Run Configuration & Producer -->
+    <configurationType implementation="io.github.ndungujan23.vplug.run.VpCommandConfigurationType"/>
+    <runConfigurationProducer implementation="io.github.ndungujan23.vplug.run.VpRunConfigurationProducer"/>
+
+    <!-- Editor Gutter Line Markers (package.json + vite.config.ts/js) -->
+    <runLineMarkerContributor
+      language="JSON"
+      implementationClass="io.github.ndungujan23.vplug.run.VpJsonRunLineMarkerContributor"/>
+    <runLineMarkerContributor
+      language="JavaScript"
+      implementationClass="io.github.ndungujan23.vplug.run.VpJsRunLineMarkerContributor"/>
+
+    <!-- Run Anything & Search Everywhere -->
+    <runAnything.executionProvider
+      implementation="io.github.ndungujan23.vplug.run.VpRunAnythingProvider"
+      order="first"/>
+    <searchEverywhereContributor
+      implementation="io.github.ndungujan23.vplug.search.VpSearchEverywhereContributorFactory"/>
+
+    <!-- Interactive Dependency & Task Graph Editor -->
+    <fileEditorProvider implementation="io.github.ndungujan23.vplug.graph.VpGraphFileEditorProvider"/>
+
+    <!-- WebStorm New Project Generator -->
+    <directoryProjectGenerator implementation="io.github.ndungujan23.vplug.cli.VpCreateWorkspaceGenerator"/>
+  </extensions>
+
+  <actions>
+    <action
+      id="io.github.ndungujan23.vplug.actions.VpRefreshWorkspaceAction"
+      class="io.github.ndungujan23.vplug.actions.VpRefreshWorkspaceAction"
+      text="Vite+: Refresh Workspace"
+      description="Reload Vite+ monorepo packages, tasks, and toolchain"
+      icon="io.github.ndungujan23.vplug.VpIcons.Action">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+
+    <action
+      id="io.github.ndungujan23.vplug.graph.VpOpenGraphAction"
+      class="io.github.ndungujan23.vplug.graph.VpOpenGraphAction"
+      text="Vite+: View Dependency &amp; Task Graph"
+      description="Open the interactive Vite+ dependency and task graph"
+      icon="io.github.ndungujan23.vplug.VpIcons.Action">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+      <add-to-group group-id="AnalyzeActions" anchor="last"/>
+    </action>
+
+    <action
+      id="io.github.ndungujan23.vplug.actions.VpScaffoldAction"
+      class="io.github.ndungujan23.vplug.actions.VpScaffoldAction"
+      text="Vite+ App / Library / Generator..."
+      description="Scaffold a new Vite+ application, library, or generator via vp create"
+      icon="io.github.ndungujan23.vplug.VpIcons.Action">
+      <add-to-group group-id="NewGroup" anchor="last"/>
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+
+    <action
+      id="io.github.ndungujan23.vplug.actions.VpRunCheckAction"
+      class="io.github.ndungujan23.vplug.actions.VpRunCheckAction"
+      text="Vite+: Run Check (Format + Lint + Typecheck)"
+      description="Run vp check across the workspace"
+      icon="io.github.ndungujan23.vplug.VpIcons.Action">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+
+    <action
+      id="io.github.ndungujan23.vplug.actions.VpCleanCacheAction"
+      class="io.github.ndungujan23.vplug.actions.VpCleanCacheAction"
+      text="Vite+: Clean Task Cache"
+      description="Run vp cache clean"
+      icon="io.github.ndungujan23.vplug.VpIcons.Action">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+
+    <group
+      id="io.github.ndungujan23.vplug.actions.VpRunPackageTaskActionGroup"
+      class="io.github.ndungujan23.vplug.actions.VpRunPackageTaskActionGroup"
+      text="Vite+: Run Package Task"
+      popup="true"
+      icon="io.github.ndungujan23.vplug.VpIcons.Action">
+      <add-to-group group-id="ProjectViewPopupMenuRunGroup" anchor="first"/>
+    </group>
+  </actions>
+</idea-plugin>

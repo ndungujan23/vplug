@@ -1,0 +1,15 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="vp_bg" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#41D1FF"/>
+      <stop offset="100%" stop-color="#BD34FE"/>
+    </linearGradient>
+    <linearGradient id="vp_bolt" x1="18" y1="7" x2="22" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFEA83"/>
+      <stop offset="100%" stop-color="#FFA800"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="34" height="34" rx="8" fill="url(#vp_bg)"/>
+  <path d="M21.5 7.5L11.5 21H19L17.5 32.5L28.5 18.5H20.8L21.5 7.5Z" fill="url(#vp_bolt)"/>
+  <path d="M30 9V15M27 12H33" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
